@@ -86,6 +86,30 @@ module.exports = function (ctx) {
         expect(effect).to.eql({ ...RAINBOW, err_code: 0 });
         expect(lightingEffect.lightingEffect).to.eql(effect);
       });
+
+      it('should resolve with only err_code when no effect is stored', async function () {
+        // An empty effect slot comes back as a bare acknowledgement shape:
+        // err_code and no effect fields. The library resolves with it and
+        // caches it as-is rather than inventing an empty effect object.
+        const command = { [service]: { get_lighting_effect: {} } };
+        const emptyFixture = {
+          [service]: { get_lighting_effect: { err_code: 0 } },
+        };
+        sendCommand.resolves(processResponse(command, emptyFixture));
+
+        const effect = await lightingEffect.getLightingEffect();
+        expect(effect).to.eql({ err_code: 0 });
+        expect(lightingEffect.lightingEffect).to.eql({ err_code: 0 });
+      });
+
+      it('should propagate a send failure and leave the cache unchanged', async function () {
+        sendCommand.rejects(new Error('device unreachable'));
+
+        await expect(
+          lightingEffect.getLightingEffect(),
+        ).to.eventually.be.rejectedWith('device unreachable');
+        expect(lightingEffect.lightingEffect).to.eql({});
+      });
     });
 
     describe('#setLightingEffect()', function () {
@@ -97,6 +121,52 @@ module.exports = function (ctx) {
           expect(await lightingEffect.setLightingEffect(effect)).to.equal(true);
           expect(sendCommand.firstCall.args[0]).to.eql(command);
           expect(lightingEffect.lightingEffect).to.eql({ err_code: 0 });
+        });
+      });
+
+      it('should send enable 0 when turning the effect off', async function () {
+        const offEffect = { ...RAINBOW, enable: 0 };
+        const command = { [service]: { set_lighting_effect: offEffect } };
+        sendCommand.resolves(processResponse(command, setFixture));
+
+        expect(await lightingEffect.setLightingEffect(offEffect)).to.equal(
+          true,
+        );
+        expect(sendCommand.firstCall.args[0]).to.eql(command);
+        expect(lightingEffect.lightingEffect).to.eql({ err_code: 0 });
+      });
+
+      it('should pass a malformed sequence through to the device unchanged', async function () {
+        // The library does not validate sequence ranges locally; this pins
+        // the pass-through behavior rather than inventing a local promise.
+        const badEffect = { ...RAINBOW, sequence: [[999, -5, 100]] };
+        const command = { [service]: { set_lighting_effect: badEffect } };
+        sendCommand.resolves(processResponse(command, setFixture));
+
+        expect(await lightingEffect.setLightingEffect(badEffect)).to.equal(
+          true,
+        );
+        expect(sendCommand.firstCall.args[0]).to.eql(command);
+      });
+
+      it('should propagate a send failure and leave the cache unchanged', async function () {
+        sendCommand
+          .onFirstCall()
+          .resolves(
+            processResponse(
+              { [service]: { get_lighting_effect: {} } },
+              getFixture,
+            ),
+          );
+        sendCommand.onSecondCall().rejects(new Error('device unreachable'));
+
+        await lightingEffect.getLightingEffect();
+        await expect(
+          lightingEffect.setLightingEffect(RAINBOW),
+        ).to.eventually.be.rejectedWith('device unreachable');
+        expect(lightingEffect.lightingEffect).to.eql({
+          ...RAINBOW,
+          err_code: 0,
         });
       });
 
