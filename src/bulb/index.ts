@@ -23,6 +23,7 @@ import Lighting, {
   type LightState,
   type LightStateInput,
 } from './lighting';
+import LightingEffect from './lighting-effect';
 import Schedule from './schedule';
 
 function isLightStrip(sysinfo: BulbSysinfo) {
@@ -190,6 +191,7 @@ class Bulb extends Device {
     timesetting: 'smartlife.iot.common.timesetting',
     emeter: 'smartlife.iot.common.emeter',
     netif: 'netif',
+    lighting_effect: 'smartlife.iot.lighting_effect',
     lightingservice: 'smartlife.iot.smartbulb.lightingservice',
   };
 
@@ -217,6 +219,13 @@ class Bulb extends Device {
    * @borrows Lighting#setLightState as Bulb.lighting#setLightState
    */
   readonly lighting;
+
+  /**
+   * @borrows LightingEffect#lightingEffect as Bulb.lightingEffect#lightingEffect
+   * @borrows LightingEffect#getLightingEffect as Bulb.lightingEffect#getLightingEffect
+   * @borrows LightingEffect#setLightingEffect as Bulb.lightingEffect#setLightingEffect
+   */
+  readonly lightingEffect;
 
   /**
    * @borrows Schedule#getNextAction as Bulb.schedule#getNextAction
@@ -268,6 +277,7 @@ class Bulb extends Device {
       timesetting: 'smartlife.iot.common.timesetting',
       emeter: 'smartlife.iot.common.emeter',
       netif: 'netif',
+      lighting_effect: 'smartlife.iot.lighting_effect',
       lightingservice: isLightStrip(options.sysInfo)
         ? 'smartlife.iot.lightStrip'
         : 'smartlife.iot.smartbulb.lightingservice',
@@ -279,6 +289,11 @@ class Bulb extends Device {
       isLightStrip(options.sysInfo)
         ? 'set_light_state'
         : 'transition_light_state',
+    );
+
+    this.lightingEffect = new LightingEffect(
+      this,
+      this.apiModules.lighting_effect,
     );
 
     this.setSysInfo(options.sysInfo);

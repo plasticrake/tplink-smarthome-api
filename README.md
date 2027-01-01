@@ -18,6 +18,8 @@ TP-Link Smarthome API
 | LB100, LB110, LB120, LB130, LB200, LB230, KL50, KL120, KL125<br/>...etc.                                 | Bulb               |
 | KL430<br/>...etc.                                                                                        | Bulb (light strip) |
 
+KL430 light strips support reading and setting lighting effects through `bulb.lightingEffect`.
+
 Many other TP-Link Plug and Bulb models may work as well. Note that Tapo devices are not supported.
 
 ## Related Projects

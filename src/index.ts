@@ -11,6 +11,11 @@ export type {
   default as Lighting,
 } from './bulb/lighting';
 export type {
+  LightingEffectState,
+  LightingEffectResponse,
+  default as LightingEffect,
+} from './bulb/lighting-effect';
+export type {
   default as BulbSchedule,
   BulbScheduleRule,
   BulbScheduleRuleInput,
