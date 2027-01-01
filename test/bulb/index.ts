@@ -7,6 +7,7 @@ import { AnyDevice } from '../../src/client';
 import { config, expect, retry, testDevices } from '../setup';
 
 import lightingTests from './lighting';
+import lightingEffectTests from './lighting-effect';
 import scheduleTests from './schedule';
 
 describe('Bulb', function () {
@@ -118,6 +119,7 @@ describe('Bulb', function () {
           });
 
           lightingTests(ctx);
+          lightingEffectTests(ctx);
 
           if (testDevice.supports == null || testDevice.supports.schedule) {
             scheduleTests(ctx, testDevice);
